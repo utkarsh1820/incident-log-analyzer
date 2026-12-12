@@ -1,0 +1,5 @@
+2026-12-12 12:20:01 ERROR order-api upstream connection reset by peer host=inventory.internal
+2026-12-12 12:20:04 WARN order-api retry 1 of 3 for inventory request
+2026-12-12 12:20:08 ERROR order-api upstream connection refused host=inventory.internal
+2026-12-12 12:20:12 ERROR order-api upstream timeout after 5s host=inventory.internal
+2026-12-12 12:20:18 WARN order-api retry 3 of 3 exhausted

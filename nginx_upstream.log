@@ -1,0 +1,4 @@
+2026-12-12 14:00:01 ERROR nginx 502 Bad Gateway upstream timed out while reading response header from upstream
+2026-12-12 14:00:04 WARN nginx upstream server temporarily disabled
+2026-12-12 14:00:08 ERROR nginx 504 Gateway Timeout upstream timed out
+2026-12-12 14:00:12 ERROR nginx 502 Bad Gateway upstream connection refused

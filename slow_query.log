@@ -1,0 +1,6 @@
+2026-12-12 11:00:01 INFO catalog-api deployment version=2.8.1 started
+2026-12-12 11:02:12 WARN catalog-api slow query execution time=8.4s statement=product_search
+2026-12-12 11:02:20 ERROR catalog-api statement timeout after 10s query=product_search
+2026-12-12 11:03:01 WARN catalog-api slow query execution time=9.1s statement=product_search
+2026-12-12 11:04:18 ERROR catalog-api query timeout after 10s query=product_search
+2026-12-12 11:05:00 INFO catalog-api deployment version=2.8.1 completed

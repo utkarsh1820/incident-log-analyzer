@@ -1,0 +1,6 @@
+2026-12-12 13:30:01 INFO profile-api request received request_id=abc123
+2026-12-12 13:30:02 ERROR profile-api Traceback (most recent call last):
+2026-12-12 13:30:02 ERROR profile-api   File "/srv/app/profile.py", line 42, in update_profile
+2026-12-12 13:30:02 ERROR profile-api     display_name = payload["user"]["name"].strip()
+2026-12-12 13:30:02 ERROR profile-api TypeError: 'NoneType' object is not subscriptable
+2026-12-12 13:30:03 ERROR profile-api request failed with 500 status
