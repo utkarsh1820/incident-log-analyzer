@@ -1,7 +1,14 @@
 import streamlit as st
+import os
 import json
 from pathlib import Path
 from analyzer import analyze_logs, read_uploaded_file
+
+if "GEMINI_API_KEY" in st.secrets:
+    os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
+
+if "GEMINI_MODEL" in st.secrets:
+    os.environ["GEMINI_MODEL"] = st.secrets["GEMINI_MODEL"]
 
 st.set_page_config(page_title="Incident Log Analyzer", page_icon="🛠️", layout="wide")
 st.title("🛠️ Incident Log Analyzer")
@@ -12,8 +19,8 @@ with st.sidebar:
     service = st.text_input("Service name", "payments-api")
     window = st.selectbox("Analysis window", ["Last 1 hour", "Last 6 hours", "Last 24 hours"], index=0)
     st.markdown("---")
-    st.caption("Optional AI analysis is enabled when OPENAI_API_KEY is configured. The local rules-based analysis works without it.")
-
+    st.caption("Gemini AI analysis is enabled when GEMINI_API_KEY is configured. Local rules-based analysis works without it.")
+    
 sample_dir = Path(__file__).parent / "samples"
 sample_names = {
     "Database connection pool exhaustion": "database_pool.log",
