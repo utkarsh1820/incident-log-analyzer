@@ -113,11 +113,7 @@ def _heuristic_analysis(summary: dict[str, Any]) -> tuple[list[dict], list[str]]
     # De-duplicate steps while preserving order; cap output.
     return sorted(causes, key=lambda x: x["confidence"], reverse=True), list(dict.fromkeys(steps))[:6]
     
-def _llm_analysis(log_text):
-    import os
-    import json
-    from google import genai
-
+def _llm_analysis(summary: dict[str, Any], service: str, window: str):
     api_key = os.getenv("GEMINI_API_KEY")
     model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
@@ -125,28 +121,47 @@ def _llm_analysis(log_text):
         return None
 
     try:
+        from google import genai
+
         client = genai.Client(api_key=api_key)
 
+        compact = {
+            "service": service,
+            "window": window,
+            "patterns": summary["patterns"][:10],
+            "timeline": summary["timeline"][:20],
+        }
+
         prompt = f"""
-        Analyze the following incident logs.
+You are an SRE incident analyst.
+Analyze the supplied incident data using only its evidence.
 
-        Return ONLY valid JSON with these keys:
-        root_cause, confidence, explanation, next_steps.
+Return ONLY valid JSON with these keys:
+- hypotheses: array of objects with cause, confidence (0 to 1), evidence
+- next_steps: array of concise strings
+- timeline: array of objects with timestamp, severity, message, count
 
-        Logs:
-        {log_text}
-        """
+Do not claim certainty. Rank hypotheses by confidence.
+Never request secrets.
+
+Incident data:
+{json.dumps(compact)}
+"""
 
         response = client.models.generate_content(
             model=model,
             contents=prompt
         )
 
-        return json.loads(response.text)
+        data = json.loads(response.text)
+
+        if not all(k in data for k in ("hypotheses", "next_steps")):
+            return None
+
+        return data
 
     except Exception:
         return None
-        
 
 def analyze_logs(raw: str, service: str = "unknown", window: str = "Last 1 hour") -> dict[str, Any]:
     processed = preprocess_logs(raw)
