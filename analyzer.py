@@ -112,40 +112,41 @@ def _heuristic_analysis(summary: dict[str, Any]) -> tuple[list[dict], list[str]]
                  "Compare the incident start time with recent deployments and infrastructure changes."]
     # De-duplicate steps while preserving order; cap output.
     return sorted(causes, key=lambda x: x["confidence"], reverse=True), list(dict.fromkeys(steps))[:6]
+    
+def _llm_analysis(log_text):
+    import os
+    import json
+    from google import genai
 
-def _llm_analysis(summary: dict[str, Any], service: str, window: str):
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
     if not api_key:
         return None
+
     try:
-        from openai import OpenAI
-        client = OpenAI(api_key=api_key)
-        compact = {
-            "service": service, "window": window,
-            "patterns": summary["patterns"][:10],
-            "timeline": summary["timeline"][:20],
-        }
-        response = client.chat.completions.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            response_format={"type": "json_object"},
-            temperature=0.1,
-            messages=[
-                {"role":"system","content":(
-                    "You are an SRE incident analyst. Use only evidence in the supplied logs. "
-                    "Return JSON with keys hypotheses (array of objects: cause, confidence from 0 to 1, evidence), "
-                    "next_steps (array of concise strings), and timeline (array of objects: timestamp, severity, message, count). "
-                    "Do not claim certainty. Rank hypotheses by confidence. Never request secrets."
-                )},
-                {"role":"user","content":"Analyze this preprocessed incident data:\n"+json.dumps(compact)},
-            ],
+        client = genai.Client(api_key=api_key)
+
+        prompt = f"""
+        Analyze the following incident logs.
+
+        Return ONLY valid JSON with these keys:
+        root_cause, confidence, explanation, next_steps.
+
+        Logs:
+        {log_text}
+        """
+
+        response = client.models.generate_content(
+            model=model,
+            contents=prompt
         )
-        data = json.loads(response.choices[0].message.content)
-        if not all(k in data for k in ("hypotheses","next_steps")):
-            return None
-        return data
+
+        return json.loads(response.text)
+
     except Exception:
-        # A failed/misconfigured external service must not break the core analyzer.
         return None
+        
 
 def analyze_logs(raw: str, service: str = "unknown", window: str = "Last 1 hour") -> dict[str, Any]:
     processed = preprocess_logs(raw)
